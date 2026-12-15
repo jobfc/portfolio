@@ -8,7 +8,32 @@ import { AppModule } from './app.module'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
-  const frontendOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
+  const frontendOrigins = (
+  process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+
+if (frontendOrigins.length === 0) {
+  throw new Error('At least one FRONTEND_ORIGIN must be configured.')
+}
+
+for (const frontendOrigin of frontendOrigins) {
+  let parsedOrigin: URL
+
+  try {
+    parsedOrigin = new URL(frontendOrigin)
+  } catch {
+    throw new Error(`Invalid FRONTEND_ORIGIN: ${frontendOrigin}`)
+  }
+
+  if (parsedOrigin.origin !== frontendOrigin) {
+    throw new Error(
+      `FRONTEND_ORIGIN must contain only the scheme, host and optional port: ${frontendOrigin}`,
+    )
+  }
+}
 
   // Validate the configured origin early rather than silently accepting a malformed value.
   let parsedOrigin: URL
@@ -31,7 +56,7 @@ async function bootstrap() {
   app.use(helmet())
   app.use(cookieParser())
   app.enableCors({
-    origin: frontendOrigin,
+    origins: frontendOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
