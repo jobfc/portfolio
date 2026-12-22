@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://placeholder-domain.example/</loc></url>
+  <url><loc>https://placeholder-domain.example/projects</loc></url>
+  <url><loc>https://placeholder-domain.example/lab</loc></url>
+  <url><loc>https://placeholder-domain.example/cloud</loc></url>
+  <url><loc>https://placeholder-domain.example/homelab</loc></url>
+  <url><loc>https://placeholder-domain.example/playground</loc></url>
+  <url><loc>https://placeholder-domain.example/about</loc></url>
+  <url><loc>https://placeholder-domain.example/resume</loc></url>
+  <url><loc>https://placeholder-domain.example/guestbook</loc></url>
+  <url><loc>https://placeholder-domain.example/contact</loc></url>
+</urlset>

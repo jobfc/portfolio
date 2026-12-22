@@ -1,0 +1,23 @@
+services:
+  portfolio:
+    build: .
+    container_name: job-fc-portfolio
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8080"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      ALLOW_EPHEMERAL_JSON_STORE: "true"
+      DATA_DIR: /app/data
+    volumes:
+      - portfolio_data:/app/data
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  portfolio_data:
