@@ -9,41 +9,30 @@ import { AppModule } from './app.module'
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
   const frontendOrigins = (
-  process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
-)
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean)
+    process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
 
-if (frontendOrigins.length === 0) {
-  throw new Error('At least one FRONTEND_ORIGIN must be configured.')
-}
-
-for (const frontendOrigin of frontendOrigins) {
-  let parsedOrigin: URL
-
-  try {
-    parsedOrigin = new URL(frontendOrigin)
-  } catch {
-    throw new Error(`Invalid FRONTEND_ORIGIN: ${frontendOrigin}`)
+  if (frontendOrigins.length === 0) {
+    throw new Error('At least one FRONTEND_ORIGIN must be configured.')
   }
 
-  if (parsedOrigin.origin !== frontendOrigin) {
-    throw new Error(
-      `FRONTEND_ORIGIN must contain only the scheme, host and optional port: ${frontendOrigin}`,
-    )
-  }
-}
+  for (const frontendOrigin of frontendOrigins) {
+    let parsedOrigin: URL
 
-  // Validate the configured origin early rather than silently accepting a malformed value.
-  let parsedOrigin: URL
-  try {
-    parsedOrigin = new URL(frontendOrigin)
-  } catch {
-    throw new Error('FRONTEND_ORIGIN must be a valid absolute URL origin.')
-  }
-  if (parsedOrigin.origin !== frontendOrigin) {
-    throw new Error('FRONTEND_ORIGIN must contain only the scheme, host and optional port.')
+    try {
+      parsedOrigin = new URL(frontendOrigin)
+    } catch {
+      throw new Error(`Invalid FRONTEND_ORIGIN: ${frontendOrigin}`)
+    }
+
+    if (parsedOrigin.origin !== frontendOrigin) {
+      throw new Error(
+        `FRONTEND_ORIGIN must contain only the scheme, host and optional port: ${frontendOrigin}`,
+      )
+    }
   }
 
   if (process.env.NODE_ENV === 'production') {
@@ -56,7 +45,7 @@ for (const frontendOrigin of frontendOrigins) {
   app.use(helmet())
   app.use(cookieParser())
   app.enableCors({
-    origins: frontendOrigins,
+    origin: frontendOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

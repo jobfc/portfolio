@@ -24,27 +24,21 @@ function PublicSite({entries}:{entries:ContentEntry[]}){
  const certifications=get('certifications')
  const achievements=get('achievements')
  const social=get('social')
- const hasAbout=Boolean(asText(profile.biography))
- const hasContact=Boolean(email||linkedin||github||social.length)
- const nav:[string,string,boolean][]=[
-  ['About','about',hasAbout],['Expertise','expertise',expertise.length>0],['Skills','skills',skills.length>0],
-  ['Experience','experience',experience.length>0],['Education','education',education.length>0],
-  ['Leadership','leadership',leadership.length>0],['Projects','projects',projects.length>0],
-  ['Research','research',research.length>0],['Contact','contact',hasContact],
- ]
+ const nav:[string,string,boolean][]=[['About','about',true],['Work','projects',true],['Experience','experience',true],['Skills','skills',true],['Contact','contact',true]]
  return <main className="public-site">
- <header className="site-header"><a className="brand" href="#home">{name}</a><nav>{nav.filter(([, ,show])=>show).map(([label,id])=><a key={id} href={`#${id}`}>{label}</a>)}</nav><a className="header-edit" href="/edit">Admin <ArrowUpRight size={13}/></a></header>
+ <header className="site-header"><a className="brand" href="#home" aria-label={`${name}, home`}><span className="brand-mark">J<span>F</span></span><span>{name}</span></a><nav aria-label="Main navigation">{nav.map(([label,id])=><a key={id} href={`#${id}`}>{label}</a>)}</nav><a className="header-edit" href="/cv">Resume <ArrowUpRight size={13}/></a></header>
  <section className="hero section-shell" id="home"><div>
-  {asText(profile.headline)&&<p className="eyebrow">{name} — {asText(profile.headline)}</p>}
-  {asText(profile.intro)&&<h1>{asText(profile.intro)}</h1>}
-  {(asText(profile.shortBio)||projects.length>0||hasContact)&&<div className="hero-bottom">
-   {asText(profile.shortBio)&&<p>{asText(profile.shortBio)}</p>}
-   <div className="hero-actions">{projects.length>0&&<a className="button-primary" href="#projects">Explore projects</a>}{hasContact&&<a className="button-secondary" href="#contact">Get in touch</a>}</div>
-  </div>}
+  <p className="eyebrow">ENGINEERING · RESEARCH · SYSTEMS</p>
+  <h1>{asText(profile.headline)||'Robotics & AI Engineer'}<span className="hero-period">.</span></h1>
+  <p className="hero-name">{name} <span>— Systems Developer, IoT Engineer & Researcher</span></p>
+  <div className="hero-bottom">
+   <p>{asText(profile.shortBio)||'I build intelligent systems that connect artificial intelligence, robotics, embedded hardware, and production software — from connected IoT applications to scalable platforms and real-world engineering infrastructure.'}</p>
+   <div className="hero-actions"><a className="button-primary" href="#projects">Selected work <ArrowUpRight size={15}/></a><a className="button-secondary" href="/cv">View resume <FileText size={14}/></a></div>
+  </div>
  </div>
- {(asText(profile.location)||asText(profile.availability))&&<div className="hero-meta">{asText(profile.location)&&<span>{asText(profile.location)}</span>}{asText(profile.availability)&&<span>{asText(profile.availability)}</span>}</div>}
+ <div className="hero-meta"><span>{asText(profile.location)||'India'}</span><a href={email?`mailto:${email}`:'#contact'}>{asText(profile.availability)||'Open to meaningful engineering work'} <span aria-hidden="true">↗</span></a></div>
  </section>
- {hasAbout&&<section className="content-section section-shell" id="about"><SectionHeading title="About" sub="Background and approach"/><div className="split-layout"><div className="copy"><p>{asText(profile.biography)}</p></div></div></section>}
+ <section className="content-section section-shell" id="about"><SectionHeading title="About" sub="01 / The approach"/><div className="split-layout"><p className="about-lead">{asText(profile.biography)||'I work across the boundary between intelligent software and physical systems, with an interest in robotics, applied AI, embedded engineering, and the infrastructure that makes technology useful.'}</p><div className="copy"><p>{asText(profile.footerText)||'My work is guided by curiosity, careful experimentation, and an engineer’s attention to how systems behave outside the lab.'}</p></div></div></section>
  {expertise.length>0&&<section className="content-section section-shell" id="expertise"><SectionHeading title="Expertise" sub="Areas of work and interest"/><div className="entry-list">{expertise.map(e=><article className="entry-row" key={e.id}><h3>{e.title}</h3><p>{asText(e.data.description)}</p></article>)}</div></section>}
  {skills.length>0&&<section className="content-section section-shell" id="skills"><SectionHeading title="Technical skills" sub="Technologies and engineering domains"/><div className="entry-list">{skills.map(e=><article className="entry-row" key={e.id}><h3>{e.title||asText(e.data.group)}</h3><div className="tag-list">{asList(e.data.skills).map(x=><span key={x}>{x}</span>)}</div></article>)}</div></section>}
  {education.length>0&&<section className="content-section section-shell" id="education"><SectionHeading title="Education" sub="Academic background"/>{education.map(e=><Entry key={e.id} entry={e}/>)}</section>}
@@ -54,7 +48,7 @@ function PublicSite({entries}:{entries:ContentEntry[]}){
  {research.length>0&&<section className="content-section section-shell" id="research"><SectionHeading title="Research interests" sub="Areas of exploration"/><div className="split-layout"><div className="copy">{research.map(e=><div key={e.id}>{(asText(e.data.introduction)||asText(e.data.description))&&<p>{asText(e.data.introduction)||asText(e.data.description)}</p>}<ul className="research-list">{asList(e.data.interests).map(x=><li key={x}>{x}</li>)}</ul>{asList(e.data.publications).map(x=><p key={x}>{x}</p>)}</div>)}</div></div></section>}
  {certifications.length>0&&<section className="content-section section-shell" id="certifications"><SectionHeading title="Certifications" sub="Credentials and professional development"/>{certifications.map(e=><Entry key={e.id} entry={e}/>)}</section>}
  {achievements.length>0&&<section className="content-section section-shell" id="achievements"><SectionHeading title="Achievements" sub="Recognition and milestones"/>{achievements.map(e=><Entry key={e.id} entry={e}/>)}</section>}
- {hasContact&&<section className="contact-section section-shell" id="contact"><SectionHeading title="Contact" sub="Get in touch"/><div className="split-layout"><div className="copy">{email&&<a className="contact-link" href={`mailto:${email}`}>{email}</a>}{linkedin&&<a className="contact-link" href={linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14}/></a>}{github&&<a className="contact-link" href={github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14}/></a>}{social.map(e=>asText(e.data.url)&&<a className="contact-link" key={e.id} href={asText(e.data.url)} target="_blank" rel="noreferrer">{asText(e.data.label)||e.title} <ArrowUpRight size={14}/></a>)}</div></div></section>}
+ <section className="contact-section section-shell" id="contact"><SectionHeading title="Let’s build something useful." sub="05 / Contact"/><div className="contact-body"><p>For engineering opportunities, research conversations, or thoughtful collaborations.</p><div className="contact-links">{email&&<a className="contact-link" href={`mailto:${email}`}>{email}<ArrowUpRight size={14}/></a>}{linkedin&&<a className="contact-link" href={linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14}/></a>}{github&&<a className="contact-link" href={github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14}/></a>}{social.map(e=>asText(e.data.url)&&<a className="contact-link" key={e.id} href={asText(e.data.url)} target="_blank" rel="noreferrer">{asText(e.data.label)||e.title} <ArrowUpRight size={14}/></a>)}</div></div></section>
  <footer className="site-footer section-shell"><a className="brand" href="#home">{name}</a>{asText(profile.footerText)&&<p>{asText(profile.footerText)}</p>}<a href="/cv" target="_blank">View CV <ArrowUpRight size={13}/></a><span>© {new Date().getFullYear()} {name}</span></footer>
  </main>
 }
@@ -145,3 +139,5 @@ export default function App(){
  if(path==='/cv')return <CVBuilder items={entries}/>
  return <PublicSite entries={entries}/>
 }
+
+

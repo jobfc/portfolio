@@ -10,8 +10,16 @@ export class AdminGuard implements CanActivate {
     const method = String(request.method ?? 'GET').toUpperCase()
     if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(method)) {
       const origin = request.headers.origin
-      const expectedOrigin = this.config.get<string>('FRONTEND_ORIGIN') ?? 'http://localhost:5173'
-      if (!origin || origin !== expectedOrigin) throw new UnauthorizedException('Invalid request origin')
+      const allowedOrigins = (
+        this.config.get<string>('FRONTEND_ORIGIN') ?? 'http://localhost:5173'
+      )
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean)
+
+      if (!origin || !allowedOrigins.includes(origin)) {
+        throw new UnauthorizedException('Invalid request origin')
+      }
     }
     const token = request.cookies?.portfolio_session
     if (!token) throw new UnauthorizedException('Authentication required')
